@@ -1,0 +1,109 @@
+{% load static %}
+{% block content %}
+{% include 'header.html' %}
+ <br><br><br>
+<div class="container-fluid px-0" style="background: linear-gradient(135deg, #f8fafc 0%, #e3e9f7 100%); min-height: 100vh;">
+    <!-- Hero Section -->
+    <div class="py-5 mb-4 text-center" style="background: linear-gradient(90deg, #007bff 0%, #00c6ff 100%); color: #fff;">
+        <h1 class="display-5 fw-bold mb-2" style="letter-spacing:1px;">
+            {% if is_admin %}All Patient Records{% else %}My Patient Records{% endif %}
+        </h1>
+        <p class="lead mb-0">
+            {% if is_admin %}View all patients in the system{% else %}View patients you have added{% endif %}
+        </p>
+    </div>
+
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="text-primary">Patient List</h3>
+            {% if not is_admin %}
+                <a href="{% url 'add_patient' %}" class="btn btn-primary">
+                    <i class="fa fa-plus"></i> Add New Patient
+                </a>
+            {% endif %}
+        </div>
+
+        {% if patients %}
+            <div class="card shadow-lg">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="py-3 px-4">#</th>
+                                    <th class="py-3 px-4">Name</th>
+                                    <th class="py-3 px-4">Age</th>
+                                    <th class="py-3 px-4">Gender</th>
+                                    <th class="py-3 px-4">Emergency Contact</th>
+                                    {% if is_admin %}<th class="py-3 px-4">Created By</th>{% endif %}
+                                    <th class="py-3 px-4">Date Added</th>
+                                    {% if is_admin %}
+                                        
+                                    {% else %}
+                                            <th class="py-3 px-4">Actions</th>
+                                    {% endif %}
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for patient in patients %}
+                                    <tr>
+                                        <td class="py-3 px-4">{{ forloop.counter }}</td>
+                                        <td class="py-3 px-4 fw-bold">{{ patient.name }}</td>
+                                        <td class="py-3 px-4">{{ patient.age }}</td>
+                                        <td class="py-3 px-4">
+                                            {% if patient.gender == 'M' %}
+                                                <span class="badge bg-primary">Male</span>
+                                            {% elif patient.gender == 'F' %}
+                                                <span class="badge bg-danger">Female</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Other</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3 px-4">{{ patient.emergency_contact }}</td>
+                                        {% if is_admin %}<td class="py-3 px-4">{{ patient.created_by.name }} ({{ patient.created_by.email }})</td>{% endif %}
+                                        <td class="py-3 px-4">{{ patient.created_at|date:"M d, Y" }}</td>
+                                        {% if is_admin %}
+                                        
+                                        {% else %}
+                                            <td class="py-3 px-4">
+                                            <a href="{% url 'eye_blink_detection' patient.id %}" class="btn btn-success btn-sm">
+                                                <i class="fa fa-eye"></i> Eye Blink Detection
+                                            </a>
+                                            </td>
+                                        {% endif %}
+                                        
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 text-muted">
+                <small>Total Patients: {{ patients|length }}</small>
+            </div>
+        {% else %}
+            <div class="card shadow-lg">
+                <div class="card-body text-center py-5">
+                    <i class="fa fa-users fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Patients Found</h4>
+                    <p class="text-muted mb-4">
+                        {% if is_admin %}
+                            No patients have been added to the system yet.
+                        {% else %}
+                            You haven't added any patients yet.
+                        {% endif %}
+                    </p>
+                    {% if not is_admin %}
+                        <a href="{% url 'add_patient' %}" class="btn btn-primary">
+                            <i class="fa fa-plus"></i> Add Your First Patient
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% include 'footer.html' %}
+{% endblock %}

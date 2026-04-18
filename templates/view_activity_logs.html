@@ -1,0 +1,83 @@
+{% load static %}
+{% block content %}
+{% include 'header.html' %}
+ <br><br><br>
+<div class="container-fluid px-0" style="background: linear-gradient(135deg, #f8fafc 0%, #e3e9f7 100%); min-height: 100vh;">
+    <!-- Hero Section -->
+    <div class="py-5 mb-4 text-center" style="background: linear-gradient(90deg, #28a745 0%, #20c997 100%); color: #fff;">
+        <h1 class="display-5 fw-bold mb-2" style="letter-spacing:1px;">
+            {% if is_admin %}All Activity Logs{% else %}My Activity Logs{% endif %}
+        </h1>
+        <p class="lead mb-0">
+            {% if is_admin %}View all user activities in the system{% else %}View your eye blink detection activities{% endif %}
+        </p>
+    </div>
+
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="text-success">Activity History</h3>
+            <a href="{% url 'view_patients' %}" class="btn btn-primary">
+                <i class="fa fa-users"></i> View Patients
+            </a>
+        </div>
+
+        {% if activities %}
+            <div class="card shadow-lg">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-success">
+                                <tr>
+                                    <th class="py-3 px-4">#</th>
+                                    {% if is_admin %}<th class="py-3 px-4">User</th>{% endif %}
+                                    <th class="py-3 px-4">Activity Type</th>
+                                    <th class="py-3 px-4">Patient</th>
+                                    <th class="py-3 px-4">Timestamp</th>
+                                    <th class="py-3 px-4">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for activity in activities %}
+                                    <tr>
+                                        <td class="py-3 px-4">{{ forloop.counter }}</td>
+                                        {% if is_admin %}<td class="py-3 px-4">{{ activity.user.name }} ({{ activity.user.email }})</td>{% endif %}
+                                        <td class="py-3 px-4">
+                                            <span class="badge bg-info">{{ activity.activity_type|title }}</span>
+                                        </td>
+                                        <td class="py-3 px-4 fw-bold">{{ activity.patient.name }}</td>
+                                        <td class="py-3 px-4">{{ activity.timestamp|date:"M d, Y H:i:s" }}</td>
+                                        <td class="py-3 px-4">{{ activity.details }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 text-muted">
+                <small>Total Activities: {{ activities|length }}</small>
+            </div>
+        {% else %}
+            <div class="card shadow-lg">
+                <div class="card-body text-center py-5">
+                    <i class="fa fa-history fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Activities Found</h4>
+                    <p class="text-muted mb-4">
+                        {% if is_admin %}
+                            No activities have been performed by any users yet.
+                        {% else %}
+                            You haven't performed any eye blink detection activities yet.
+                        {% endif %}
+                    </p>
+                    {% if not is_admin %}
+                        <a href="{% url 'view_patients' %}" class="btn btn-success">
+                            <i class="fa fa-eye"></i> Start Eye Blink Detection
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% include 'footer.html' %}
+{% endblock %}
